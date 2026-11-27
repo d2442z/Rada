@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Vazirmatn FD", "Vazirmatn", Tahoma, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-navy-950: #071426;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #112a4d;
+  --color-navy-700: #1a3a6b;
+  --color-navy-100: #dde6f3;
+  --color-navy-50: #f2f6fb;
+}
+
+html {
+  direction: rtl;
+}
+
+body {
+  background: var(--color-navy-50);
+  color: #0f172a;
+  font-family: var(--font-sans);
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Math and code are always LTR even inside RTL paragraphs */
+.katex {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 1.05em;
+}
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+pre,
+code {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+}
+input[type="number"] {
+  direction: ltr;
+  text-align: right;
+}
+input[dir="ltr"] {
+  text-align: left;
+}
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
