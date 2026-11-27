@@ -39,7 +39,7 @@ export function ExamRunner({
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // Offset between the server clock and this device's clock (server stays authoritative).
-  const offset = useRef(serverNowMs - Date.now());
+  const offset = useRef(0);
   const [remaining, setRemaining] = useState(() => Math.ceil((endsAtMs - serverNowMs) / 1000));
   const unsynced = useRef(new Map<string, () => Promise<{ ok: boolean; code?: string }>>());
   const submittedRef = useRef(false);
@@ -105,13 +105,14 @@ export function ExamRunner({
   // Countdown. When it reaches zero the exam is submitted automatically
   // (the server enforces the deadline independently).
   useEffect(() => {
+    offset.current = serverNowMs - Date.now();
     const t = setInterval(() => {
       const left = Math.ceil((endsAtMs - (Date.now() + offset.current)) / 1000);
       setRemaining(left);
       if (left <= 0) void submit();
     }, 1000);
     return () => clearInterval(t);
-  }, [endsAtMs, submit]);
+  }, [endsAtMs, serverNowMs, submit]);
 
   function persist(key: string, job: () => Promise<{ ok: boolean; code?: string }>) {
     unsynced.current.set(key, job);
@@ -138,18 +139,18 @@ export function ExamRunner({
         <div className="min-w-0">
           <p className="truncate font-bold">{title}</p>
           <p className="text-sm text-navy-100">
-            سؤال {toFa(index + 1)} از {toFa(questions.length)}
+            ط³ط¤ط§ظ„ {toFa(index + 1)} ط§ط² {toFa(questions.length)}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <div className={cn("rounded-lg px-3 py-1.5 text-center", low ? "bg-red-600" : "bg-white/10")} aria-live="off">
-            <p className="text-[11px] text-white/80">زمان باقی‌مانده</p>
+            <p className="text-[11px] text-white/80">ط²ظ…ط§ظ† ط¨ط§ظ‚غŒâ€Œظ…ط§ظ†ط¯ظ‡</p>
             <p className="text-lg font-bold tabular-nums" dir="ltr">
               {formatClock(remaining)}
             </p>
           </div>
           <Button type="button" variant="success" onClick={() => setConfirming(true)} disabled={submitting}>
-            پایان آزمون
+            ظ¾ط§غŒط§ظ† ط¢ط²ظ…ظˆظ†
           </Button>
         </div>
       </header>
@@ -157,7 +158,7 @@ export function ExamRunner({
       {syncError && (
         <div className="mb-4">
           <Alert tone="error">
-            ارتباط با سرور برقرار نیست. پاسخ‌های شما نگه‌داری می‌شود و پس از اتصال دوباره به‌صورت خودکار ذخیره خواهد شد.
+            ط§ط±طھط¨ط§ط· ط¨ط§ ط³ط±ظˆط± ط¨ط±ظ‚ط±ط§ط± ظ†غŒط³طھ. ظ¾ط§ط³ط®â€Œظ‡ط§غŒ ط´ظ…ط§ ظ†ع¯ظ‡â€Œط¯ط§ط±غŒ ظ…غŒâ€Œط´ظˆط¯ ظˆ ظ¾ط³ ط§ط² ط§طھطµط§ظ„ ط¯ظˆط¨ط§ط±ظ‡ ط¨ظ‡â€Œطµظˆط±طھ ط®ظˆط¯ع©ط§ط± ط°ط®غŒط±ظ‡ ط®ظˆط§ظ‡ط¯ ط´ط¯.
           </Alert>
         </div>
       )}
@@ -175,17 +176,17 @@ export function ExamRunner({
                 a.marked ? "border-amber-400 bg-amber-50 text-amber-700" : "border-slate-300 text-slate-600 hover:bg-slate-50",
               )}
             >
-              {a.marked ? "⚑ برداشتن علامت" : "⚐ علامت‌گذاری برای بررسی"}
+              {a.marked ? "âڑ‘ ط¨ط±ط¯ط§ط´طھظ† ط¹ظ„ط§ظ…طھ" : "âڑگ ط¹ظ„ط§ظ…طھâ€Œع¯ط°ط§ط±غŒ ط¨ط±ط§غŒ ط¨ط±ط±ط³غŒ"}
             </button>
           </div>
 
           <div className="mb-5 text-lg leading-9">{q.content}</div>
           {q.imageId && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/media/${q.imageId}`} alt="تصویر سؤال" className="mb-5 max-h-96 rounded-lg border border-slate-200" />
+            <img src={`/api/media/${q.imageId}`} alt="طھطµظˆغŒط± ط³ط¤ط§ظ„" className="mb-5 max-h-96 rounded-lg border border-slate-200" />
           )}
 
-          <ul className="space-y-2" role="radiogroup" aria-label="گزینه‌ها">
+          <ul className="space-y-2" role="radiogroup" aria-label="ع¯ط²غŒظ†ظ‡â€Œظ‡ط§">
             {q.options.map((o) => {
               const on = a.selected === o.position;
               return (
@@ -218,20 +219,20 @@ export function ExamRunner({
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <div className="flex gap-2">
               <Button type="button" variant="secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>
-                → سؤال قبلی
+                â†’ ط³ط¤ط§ظ„ ظ‚ط¨ظ„غŒ
               </Button>
               <Button type="button" variant="secondary" disabled={index === questions.length - 1} onClick={() => setIndex(index + 1)}>
-                سؤال بعدی ←
+                ط³ط¤ط§ظ„ ط¨ط¹ط¯غŒ â†گ
               </Button>
             </div>
             <div className="flex items-center gap-3 text-sm">
               {a.selected !== null && (
                 <button type="button" onClick={() => select(null)} className="text-slate-500 hover:text-red-600">
-                  پاک کردن پاسخ
+                  ظ¾ط§ع© ع©ط±ط¯ظ† ظ¾ط§ط³ط®
                 </button>
               )}
               <span className={cn(syncError ? "text-red-600" : saved ? "text-emerald-600" : "text-slate-400")}>
-                {syncError ? "ذخیره‌نشده" : saved ? "✓ پاسخ ذخیره شد" : "ذخیره پاسخ: خودکار"}
+                {syncError ? "ط°ط®غŒط±ظ‡â€Œظ†ط´ط¯ظ‡" : saved ? "âœ“ ظ¾ط§ط³ط® ط°ط®غŒط±ظ‡ ط´ط¯" : "ط°ط®غŒط±ظ‡ ظ¾ط§ط³ط®: ط®ظˆط¯ع©ط§ط±"}
               </span>
             </div>
           </div>
@@ -239,7 +240,7 @@ export function ExamRunner({
 
         <aside>
           <Card className="lg:sticky lg:top-24">
-            <h2 className="mb-3 font-bold text-navy-900">پیمایش سؤالات</h2>
+            <h2 className="mb-3 font-bold text-navy-900">ظ¾غŒظ…ط§غŒط´ ط³ط¤ط§ظ„ط§طھ</h2>
             <div className="grid grid-cols-5 gap-2">
               {questions.map((x, i) => {
                 const st = answers[x.id];
@@ -248,7 +249,7 @@ export function ExamRunner({
                     key={x.id}
                     type="button"
                     onClick={() => setIndex(i)}
-                    aria-label={`سؤال ${toFa(i + 1)}`}
+                    aria-label={`ط³ط¤ط§ظ„ ${toFa(i + 1)}`}
                     aria-current={i === index}
                     className={cn(
                       "relative h-9 rounded-md border text-sm",
@@ -264,13 +265,13 @@ export function ExamRunner({
             </div>
             <ul className="mt-4 space-y-1 text-sm text-slate-600">
               <li>
-                سؤالات پاسخ‌داده‌شده: <b className="text-blue-700">{toFa(answeredCount)}</b>
+                ط³ط¤ط§ظ„ط§طھ ظ¾ط§ط³ط®â€Œط¯ط§ط¯ظ‡â€Œط´ط¯ظ‡: <b className="text-blue-700">{toFa(answeredCount)}</b>
               </li>
               <li>
-                سؤالات بدون پاسخ: <b>{toFa(questions.length - answeredCount)}</b>
+                ط³ط¤ط§ظ„ط§طھ ط¨ط¯ظˆظ† ظ¾ط§ط³ط®: <b>{toFa(questions.length - answeredCount)}</b>
               </li>
               <li>
-                علامت‌گذاری‌شده: <b className="text-amber-600">{toFa(markedCount)}</b>
+                ط¹ظ„ط§ظ…طھâ€Œع¯ط°ط§ط±غŒâ€Œط´ط¯ظ‡: <b className="text-amber-600">{toFa(markedCount)}</b>
               </li>
             </ul>
           </Card>
@@ -281,20 +282,20 @@ export function ExamRunner({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="finish-title">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <h2 id="finish-title" className="mb-2 text-lg font-bold text-navy-900">
-              پایان آزمون
+              ظ¾ط§غŒط§ظ† ط¢ط²ظ…ظˆظ†
             </h2>
             <p className="text-sm text-slate-600">
               {questions.length - answeredCount > 0
-                ? `${toFa(questions.length - answeredCount)} سؤال بدون پاسخ مانده است. `
+                ? `${toFa(questions.length - answeredCount)} ط³ط¤ط§ظ„ ط¨ط¯ظˆظ† ظ¾ط§ط³ط® ظ…ط§ظ†ط¯ظ‡ ط§ط³طھ. `
                 : ""}
-              پس از پایان آزمون امکان تغییر پاسخ‌ها وجود ندارد. آیا مطمئن هستید؟
+              ظ¾ط³ ط§ط² ظ¾ط§غŒط§ظ† ط¢ط²ظ…ظˆظ† ط§ظ…ع©ط§ظ† طھط؛غŒغŒط± ظ¾ط§ط³ط®â€Œظ‡ط§ ظˆط¬ظˆط¯ ظ†ط¯ط§ط±ط¯. ط¢غŒط§ ظ…ط·ظ…ط¦ظ† ظ‡ط³طھغŒط¯طں
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <Button type="button" variant="secondary" onClick={() => setConfirming(false)} disabled={submitting}>
-                ادامه آزمون
+                ط§ط¯ط§ظ…ظ‡ ط¢ط²ظ…ظˆظ†
               </Button>
               <Button type="button" variant="success" onClick={() => void submit()} disabled={submitting}>
-                {submitting ? "در حال ثبت نتیجه…" : "پایان آزمون"}
+                {submitting ? "ط¯ط± ط­ط§ظ„ ط«ط¨طھ ظ†طھغŒط¬ظ‡â€¦" : "ظ¾ط§غŒط§ظ† ط¢ط²ظ…ظˆظ†"}
               </Button>
             </div>
           </div>
